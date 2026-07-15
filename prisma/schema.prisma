@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         String     @default("member") // admin | member
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  folders      Folder[]
+  scenes       Scene[]
+  apiKeys      ApiKey[]
+}
+
+model Folder {
+  id        String   @id @default(cuid())
+  name      String
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  scenes    Scene[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+model Scene {
+  id          String      @id @default(cuid())
+  title       String      @default("Untitled")
+  data        String      @default("{}") // JSON: { elements, appState, files }
+  thumbnail   String?
+  ownerId     String
+  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  folderId    String?
+  folder      Folder?     @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  shareLinks  ShareLink[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([ownerId])
+  @@index([folderId])
+}
+
+model ShareLink {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  sceneId   String
+  scene     Scene    @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  mode      String   // edit | view | embed
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+
+  @@index([sceneId])
+  @@index([token])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyHash    String    @unique
+  keyPrefix  String
+  ownerId    String
+  owner      User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([ownerId])
+}

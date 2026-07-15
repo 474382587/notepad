@@ -1,0 +1,22 @@
+services:
+  notepad:
+    build: .
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    environment:
+      DATABASE_URL: file:/app/data/notepad.db
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-to-a-long-random-secret}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NEXT_PUBLIC_COLLAB_URL: ${NEXT_PUBLIC_COLLAB_URL:-http://localhost:3001}
+      EMBED_ALLOWED_ORIGINS: ${EMBED_ALLOWED_ORIGINS:-*}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@local.dev}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-admin123}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Admin}
+      COLLAB_CORS_ORIGIN: ${COLLAB_CORS_ORIGIN:-*}
+    volumes:
+      - notepad-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  notepad-data:
